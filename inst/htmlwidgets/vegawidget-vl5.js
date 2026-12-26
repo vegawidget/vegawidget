@@ -114,6 +114,38 @@ HTMLWidgets.widget({
         this.callView("change", [name, changeset], run);
       }
     };
+  },
+
+  // Render Shiny output errors inline without hiding the container element
+  // (htmlwidgets' default renderError calls $el.hide() on inline-block elements,
+  // which causes Shiny to suspend the output as hidden).
+  renderError: function(el, err) {
+    this.clearError(el);
+    el.classList.remove("vega-embed", "has-actions");
+    el.style.visibility = "inherit";
+    if (err.message === "") {
+      el.textContent = "";
+      return;
+    }
+    var errClass = "shiny-output-error";
+    el.classList.add(errClass);
+    if (err.type !== null && err.type !== undefined) {
+      var types = Array.isArray(err.type) ? err.type : [err.type];
+      types.forEach(function(type) {
+        if (type) {
+          el.classList.add(errClass + "-" + type);
+        }
+      });
+    }
+    el.textContent = err.message;
+  },
+
+  clearError: function(el) {
+    var hadError = el.classList.contains("shiny-output-error");
+    el.className = el.className.replace(/(^|\s)shiny-output-error\S*/g, "").trim();
+    if (hadError) {
+      el.textContent = "";
+    }
   }
 });
 
